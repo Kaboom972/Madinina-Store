@@ -1,0 +1,32 @@
+name: Decompresser
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decompresser a la racine
+        run: |
+          mkdir -p /tmp/paquet
+          unzip -o madinina-store.zip -d /tmp/paquet
+          if [ ! -f /tmp/paquet/index.html ]; then
+            inner=$(find /tmp/paquet -maxdepth 2 -name index.html | head -n 1)
+            if [ -n "$inner" ]; then
+              src=$(dirname "$inner")
+              cp -a "$src"/. /tmp/paquet-racine/ 2>/dev/null || (mkdir -p /tmp/paquet-racine && cp -a "$src"/. /tmp/paquet-racine/)
+              rm -rf /tmp/paquet
+              mv /tmp/paquet-racine /tmp/paquet
+            fi
+          fi
+          cp -a /tmp/paquet/. .
+          rm -f madinina-store.zip
+          rm -rf .github/workflows/decompresser.yml
+          test -f index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publier Madinina Store decompresse a la racine"
+          git push
