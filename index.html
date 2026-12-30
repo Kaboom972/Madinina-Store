@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Madinina Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --noir:#04070a;
+    --vert:#00d563;
+    --vert-fonce:#007a3d;
+    --rouge:#f03024;
+    --rouge-fonce:#8f1008;
+    --or:#f2c14e;
+    --or-clair:#ffe9a8;
+    --or-fonce:#b97f0e;
+    --texte:#f7f5ee;
+    --texte-doux:rgba(247,245,238,.72);
+    --verre:rgba(6,12,10,.55);
+    --verre-fort:rgba(8,14,11,.82);
+    --bord:rgba(242,193,78,.35);
+  }
+  body[data-accent="vert"]{--or:#2ee57f;--or-clair:#c2ffdd;--or-fonce:#007a3d;--bord:rgba(46,229,127,.45)}
+  body[data-accent="rouge"]{--or:#ff6a3d;--or-clair:#ffd2a8;--or-fonce:#c22a10;--bord:rgba(255,106,61,.45)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  script,style{display:none!important}
+  html,body{height:100%}
+  body{
+    font-family:"Archivo",system-ui,sans-serif;
+    background:var(--noir);
+    color:var(--texte);
+    overflow:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2.25rem}
+  input,select{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--or);outline-offset:3px;border-radius:8px}
+  body.sans-anim *,body.sans-anim *::before,body.sans-anim *::after{animation:none!important;transition:none!important}
+
+  /* ---------- Fond ---------- */
+  .fond{position:fixed;inset:0;z-index:0}
+  .fond img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;
+    opacity:0;transition:opacity .7s ease}
+  .fond img.visible{opacity:1}
+  .fond::after{
+    content:"";position:absolute;inset:0;z-index:2;
+    background:
+      linear-gradient(90deg,rgba(4,7,10,.88) 0%,rgba(4,7,10,.45) 42%,rgba(4,7,10,.05) 72%),
+      linear-gradient(0deg,rgba(4,7,10,.94) 0%,rgba(4,7,10,.35) 34%,rgba(4,7,10,0) 58%),
+      linear-gradient(180deg,rgba(4,7,10,.72) 0%,rgba(4,7,10,0) 22%);
+  }
+  .lueur{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+    background:
+      radial-gradient(38rem 22rem at 8% 88%,rgba(0,213,99,.20),transparent 65%),
+      radial-gradient(34rem 20rem at 92% 6%,rgba(240,48,36,.18),transparent 65%),
+      radial-gradient(26rem 16rem at 62% 108%,rgba(242,193,78,.14),transparent 65%);
+  }
+
+  .scene{position:relative;z-index:2;display:flex;flex-direction:column;
+    height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:clamp(.9rem,2.4vw,1.6rem) clamp(1rem,4vw,3.2rem) clamp(.8rem,2vw,1.3rem)}
+
+  /* ---------- Barre du haut ---------- */
+  .barre{display:flex;align-items:center;gap:clamp(.8rem,3vw,2.4rem);flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--texte)}
+  .marque{width:2.5rem;height:2.5rem;flex:none;border-radius:.65rem;overflow:hidden;position:relative;
+    border:1px solid var(--bord);box-shadow:0 6px 22px rgba(0,0,0,.55);display:grid;place-items:center}
+  .marque::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(115deg,var(--vert) 0 46%,#0a0f0c 46% 54%,var(--rouge) 54% 100%)}
+  .marque svg{position:relative;width:1.35rem;height:1.35rem;fill:none;stroke:var(--or-clair);
+    stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(0,0,0,.8))}
+  .logo .nom{font-family:"Archivo Black",sans-serif;font-size:clamp(1.05rem,2.6vw,1.45rem);
+    letter-spacing:.14em;line-height:1}
+  .logo .nom em{font-style:normal;
+    background:linear-gradient(180deg,var(--or-clair),var(--or) 55%,var(--or-fonce));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo .sous{display:block;margin-top:.28rem;font-size:.62rem;font-weight:700;
+    letter-spacing:.34em;color:var(--texte-doux)}
+
+  .onglets{display:flex;gap:.35rem;margin-left:auto}
+  .onglets button{padding:.55rem 1.15rem;border-radius:999px;font-weight:700;font-size:.95rem;
+    color:var(--texte-doux);transition:color .2s,background .2s;white-space:nowrap}
+  .onglets button[aria-selected="true"]{color:#0a0f0c;
+    background:linear-gradient(180deg,var(--or-clair),var(--or));box-shadow:0 4px 18px rgba(242,193,78,.35)}
+  .onglets button:hover{color:var(--texte)}
+  .onglets button[aria-selected="true"]:hover{color:#0a0f0c}
+
+  .droite{display:flex;align-items:center;gap:clamp(.6rem,2vw,1.3rem);margin-left:auto}
+  .onglets + .droite{margin-left:0}
+  .icone{width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:var(--verre);border:1px solid rgba(247,245,238,.18);backdrop-filter:blur(8px);
+    transition:border-color .2s,transform .2s}
+  .icone:hover{border-color:var(--bord);transform:translateY(-1px)}
+  .icone svg{width:1.15rem;height:1.15rem;fill:none;stroke:var(--texte);stroke-width:2;stroke-linecap:round}
+  .profil{display:flex;align-items:center;gap:.6rem;text-align:left;border-radius:999px;padding:.2rem .4rem .2rem .2rem}
+  .profil:hover{background:rgba(247,245,238,.08)}
+  .avatar{width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;flex:none;
+    font-family:"Archivo Black",sans-serif;font-size:.8rem;color:#0a0f0c;
+    background:conic-gradient(from 210deg,var(--vert),var(--or),var(--rouge),var(--vert));
+    border:2px solid var(--or-clair);box-shadow:0 0 0 3px rgba(242,193,78,.25)}
+  .avatar[data-style="vert"]{background:linear-gradient(150deg,#5cf2a2,#007a3d)}
+  .avatar[data-style="rouge"]{background:linear-gradient(150deg,#ff8a5c,#c2160a);color:#fff}
+  .avatar[data-style="dore"]{background:linear-gradient(150deg,var(--or-clair),var(--or-fonce))}
+  .profil .qui{line-height:1.15}
+  .profil .qui b{display:block;font-size:.92rem}
+  .profil .qui span{font-size:.72rem;color:var(--vert);font-weight:700;letter-spacing:.06em}
+  .profil .qui span[data-statut="Occupé"]{color:#ff7a6e}
+  .profil .qui span[data-statut="Absent"]{color:var(--or)}
+  .profil .qui span[data-statut="Hors ligne"]{color:rgba(247,245,238,.5)}
+  .heure{font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em;
+    padding:.4rem .3rem;border-radius:.6rem}
+  .heure:hover{background:rgba(247,245,238,.08)}
+  .manette{display:none;align-items:center;gap:.4rem;font-size:.75rem;font-weight:800;color:var(--vert);
+    background:var(--verre);border:1px solid rgba(0,213,99,.45);border-radius:999px;padding:.35rem .7rem}
+  .manette.visible{display:inline-flex}
+
+  /* ---------- Vues ---------- */
+  .vue{flex:1;min-height:0;display:none;flex-direction:column}
+  .vue.actif{display:flex}
+  .vue-defile{overflow-y:auto;padding:.4rem .2rem 1.4rem;scrollbar-width:thin;scrollbar-color:var(--bord) transparent}
+  .vue-tete{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin:.8rem 0 1.1rem}
+  .vue-tete h2{font-family:"Archivo Black",sans-serif;font-size:clamp(1.9rem,4.5vw,3rem);line-height:1;
+    text-shadow:0 6px 30px rgba(0,0,0,.6)}
+  .vue-tete h2 .or{background:linear-gradient(180deg,var(--or-clair),var(--or) 55%,var(--or-fonce));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .vue-tete p{color:var(--texte-doux);max-width:36rem;line-height:1.5}
+  .btn-retour{display:inline-flex;align-items:center;gap:.45rem;font-weight:800;padding:.55rem 1rem;
+    border-radius:999px;background:var(--verre);border:1px solid rgba(247,245,238,.25);backdrop-filter:blur(8px)}
+  .btn-retour:hover{border-color:var(--bord)}
+
+  .outils{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem}
+  .filtre{padding:.5rem 1rem;border-radius:999px;font-weight:800;font-size:.88rem;color:var(--texte-doux);
+    background:var(--verre);border:1px solid rgba(247,245,238,.2);backdrop-filter:blur(8px);transition:all .18s}
+  .filtre:hover{color:var(--texte);border-color:var(--bord)}
+  .filtre[aria-pressed="true"]{color:#0a0f0c;background:linear-gradient(180deg,var(--or-clair),var(--or));border-color:transparent}
+  .tri{margin-left:auto;display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:700;color:var(--texte-doux)}
+  .tri select{background:var(--verre-fort);border:1px solid rgba(247,245,238,.25);border-radius:999px;
+    padding:.5rem .9rem;font-weight:700;cursor:pointer}
+  .compteur{font-weight:800;color:var(--or);font-size:.9rem}
+
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1.1rem}
+  .carte{border-radius:1.25rem;overflow:hidden;background:var(--verre-fort);
+    border:1px solid rgba(247,245,238,.16);backdrop-filter:blur(12px);
+    box-shadow:0 18px 44px rgba(0,0,0,.5);display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+  .carte:hover{border-color:var(--bord);transform:translateY(-3px)}
+  .carte .couv{position:relative;aspect-ratio:16/10;overflow:hidden}
+  .carte .couv img{width:100%;height:100%;object-fit:cover;display:block}
+  .carte .corps{padding:1rem 1.1rem 1.15rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+  .carte h3{font-family:"Archivo Black",sans-serif;font-size:1.15rem;line-height:1.15}
+  .carte .genre{font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--or)}
+  .carte p{color:var(--texte-doux);font-size:.92rem;line-height:1.5;flex:1}
+  .carte .infos{display:flex;flex-wrap:wrap;gap:.4rem}
+  .carte .infos span{font-size:.72rem;font-weight:800;padding:.3rem .65rem;border-radius:999px;
+    border:1px solid rgba(247,245,238,.22)}
+  .carte .infos span.prix{color:#0a0f0c;background:linear-gradient(180deg,#5cf2a2,var(--vert));border-color:transparent}
+  .carte .infos span.biblio-ok{color:var(--vert);border-color:rgba(0,213,99,.5)}
+  .carte .boutons{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.35rem}
+  .pastille{position:absolute;top:.6rem;right:.6rem;z-index:2;font-size:.62rem;font-weight:800;
+    letter-spacing:.12em;padding:.24rem .55rem;border-radius:999px;color:#0a0f0c;
+    background:linear-gradient(180deg,#5cf2a2,var(--vert))}
+  .vide{text-align:center;padding:3rem 1rem;border:1px dashed rgba(247,245,238,.3);border-radius:1.25rem;
+    background:var(--verre);backdrop-filter:blur(8px)}
+  .vide h3{font-family:"Archivo Black",sans-serif;font-size:1.3rem;margin-bottom:.5rem}
+  .vide p{color:var(--texte-doux);margin-bottom:1.2rem}
+
+  /* ---------- Boutons ---------- */
+  .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.7rem;border-radius:999px;
+    font-weight:800;font-size:1rem;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s}
+  .btn:active{transform:scale(.97)}
+  .btn-plein{color:#141003;background:linear-gradient(180deg,var(--or-clair),var(--or) 60%,var(--or-fonce));
+    box-shadow:0 10px 30px rgba(242,193,78,.35)}
+  .btn-plein:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(242,193,78,.45)}
+  .btn-verre{color:var(--texte);background:var(--verre);border:1px solid rgba(247,245,238,.28);
+    backdrop-filter:blur(10px)}
+  .btn-verre:hover{border-color:var(--bord);transform:translateY(-2px)}
+  .btn svg{width:1rem;height:1rem;fill:currentColor;flex:none}
+  .btn-petit{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.05rem;border-radius:999px;
+    font-weight:800;font-size:.88rem;text-decoration:none;transition:all .18s}
+  .btn-petit:active{transform:scale(.96)}
+  .btn-petit.plein{color:#141003;background:linear-gradient(180deg,var(--or-clair),var(--or))}
+  .btn-petit.verre{color:var(--texte);background:rgba(247,245,238,.07);border:1px solid rgba(247,245,238,.25)}
+  .btn-petit.verre:hover{border-color:var(--bord)}
+  .btn-petit.danger{color:#ff9a8e;border-color:rgba(240,48,36,.45)}
+  .btn-petit.coeur[aria-pressed="true"]{color:#fff;background:linear-gradient(180deg,#ff6a5c,var(--rouge));border-color:transparent}
+  .btn-petit svg{width:.9rem;height:.9rem;fill:currentColor}
+
+  /* ---------- Héros ---------- */
+  .heros{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;
+    max-width:44rem;padding:clamp(1rem,3.5vh,2.4rem) 0 clamp(.8rem,2.5vh,1.6rem)}
+  .categorie{display:inline-flex;align-items:center;gap:.55rem;font-size:.78rem;font-weight:800;
+    letter-spacing:.3em;text-transform:uppercase;color:var(--or)}
+  .categorie::before{content:"";width:2.2rem;height:3px;border-radius:2px;
+    background:linear-gradient(90deg,var(--vert),var(--or),var(--rouge))}
+  h1{font-family:"Archivo Black",sans-serif;font-size:clamp(2.6rem,7.5vw,5.2rem);
+    line-height:.98;letter-spacing:.01em;margin:.7rem 0 .9rem;text-wrap:balance;
+    text-shadow:0 6px 34px rgba(0,0,0,.65)}
+  h1 .or{background:linear-gradient(180deg,var(--or-clair),var(--or) 55%,var(--or-fonce));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .desc{font-size:clamp(1rem,2vw,1.15rem);line-height:1.55;color:var(--texte-doux);max-width:34rem}
+  .meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
+  .meta span{font-size:.78rem;font-weight:800;letter-spacing:.06em;padding:.42rem .8rem;border-radius:999px;
+    background:var(--verre);border:1px solid rgba(247,245,238,.22);backdrop-filter:blur(8px)}
+  .meta span.prix{color:#0a0f0c;background:linear-gradient(180deg,#5cf2a2,var(--vert));border-color:transparent}
+  .meta span.biblio-ok{color:var(--vert);border-color:rgba(0,213,99,.55)}
+  .actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.6rem;align-items:center}
+  .btn-rond{width:3.1rem;height:3.1rem;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:var(--verre);border:1px solid rgba(247,245,238,.28);backdrop-filter:blur(10px);transition:all .18s}
+  .btn-rond svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+  .btn-rond:hover{border-color:var(--bord);transform:translateY(-2px)}
+  .btn-rond[aria-pressed="true"]{background:linear-gradient(180deg,#ff6a5c,var(--rouge));border-color:transparent;color:#fff}
+  .btn-rond[aria-pressed="true"] svg{fill:#fff;stroke:#fff}
+
+  .fondu{animation:fondu .45s ease both}
+  @keyframes fondu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.fondu{animation:none}*{transition:none!important}}
+
+  /* ---------- Tuiles ---------- */
+  .tuiles{display:flex;gap:clamp(.6rem,1.6vw,1.1rem);align-items:flex-end;flex:none;
+    overflow-x:auto;padding:.4rem .2rem 1rem;scrollbar-width:none}
+  .tuiles::-webkit-scrollbar{display:none}
+  .tuile{flex:none;width:clamp(6.2rem,13vw,9.2rem);text-align:left;border-radius:1.1rem;
+    transition:transform .25s cubic-bezier(.2,.9,.3,1.2)}
+  .tuile .visuel{position:relative;aspect-ratio:1;border-radius:1.1rem;overflow:hidden;
+    border:1px solid rgba(247,245,238,.16);display:grid;place-items:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.5);transition:border-color .2s,box-shadow .2s}
+  .tuile .visuel>svg{width:44%;height:44%;fill:none;stroke:rgba(255,255,255,.92);
+    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+  .tuile .visuel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .tuile .etiquette{display:block;margin-top:.55rem;font-size:.86rem;font-weight:700;
+    color:var(--texte-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:color .2s}
+  .tuile .sous-etiquette{display:block;font-size:.72rem;font-weight:700;color:var(--vert)}
+  .tuile:hover{transform:translateY(-4px)}
+  .tuile.actif{width:clamp(8rem,17vw,12rem);transform:translateY(-6px)}
+  .tuile.actif .visuel{border-color:var(--or);
+    box-shadow:0 0 0 3px var(--bord),0 22px 48px rgba(0,0,0,.6),0 0 44px rgba(242,193,78,.22)}
+  .tuile.actif .etiquette{color:var(--texte);font-size:.98rem}
+  .tuile .coeur-tuile{position:absolute;top:.5rem;left:.5rem;z-index:2;width:1.5rem;height:1.5rem;
+    border-radius:50%;display:grid;place-items:center;background:rgba(4,7,10,.65);backdrop-filter:blur(4px)}
+  .tuile .coeur-tuile svg{width:.85rem;height:.85rem;fill:#ff6a5c}
+
+  /* ---------- Pied ---------- */
+  .pied{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;flex:none;
+    padding-top:.8rem;border-top:1px solid rgba(247,245,238,.14);
+    font-size:.85rem;color:var(--texte-doux)}
+  .aide{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;color:var(--texte-doux);
+    padding:.3rem .5rem;border-radius:.7rem}
+  button.aide:hover{background:rgba(247,245,238,.08);color:var(--texte)}
+  .touche{display:inline-grid;place-items:center;min-width:1.7rem;height:1.7rem;padding:0 .4rem;
+    border-radius:50%;border:1.5px solid rgba(247,245,238,.5);font-weight:800;font-size:.8rem;color:var(--texte)}
+  .touche.vert{border-color:var(--vert);color:var(--vert)}
+  .touche.rouge{border-color:var(--rouge);color:#ff7a6e}
+  .touche.triangle{border-color:var(--or);color:var(--or)}
+  .signature{margin-left:auto;font-weight:700;letter-spacing:.08em}
+  .signature b{color:var(--or)}
+  .drapeau{display:inline-flex;vertical-align:-2px;margin-left:.6rem;border-radius:3px;overflow:hidden;
+    border:1px solid rgba(247,245,238,.35)}
+  .drapeau i{display:block;width:.85rem;height:.62rem}
+  .drapeau i:nth-child(1){background:var(--vert)}
+  .drapeau i:nth-child(2){background:#0a0f0c}
+  .drapeau i:nth-child(3){background:var(--rouge)}
+
+  /* ---------- Média ---------- */
+  .media-carte{cursor:pointer;text-align:left;padding:0}
+  .media-carte .couv{aspect-ratio:16/11}
+  .media-carte .corps{gap:.25rem}
+  .media-carte .corps span{color:var(--texte-doux);font-size:.85rem}
+
+  /* ---------- Paramètres ---------- */
+  .reglages-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1.1rem;align-items:start}
+  .groupe{border-radius:1.25rem;background:var(--verre-fort);border:1px solid rgba(247,245,238,.16);
+    backdrop-filter:blur(12px);padding:1.3rem 1.4rem;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .groupe h3{font-family:"Archivo Black",sans-serif;font-size:1.05rem;margin-bottom:1rem;
+    display:flex;align-items:center;gap:.6rem}
+  .groupe h3::before{content:"";width:1.6rem;height:3px;border-radius:2px;
+    background:linear-gradient(90deg,var(--vert),var(--or),var(--rouge))}
+  .ligne{display:flex;align-items:center;gap:1rem;padding:.75rem 0;border-top:1px solid rgba(247,245,238,.1)}
+  .ligne:first-of-type{border-top:0}
+  .ligne .libelle{flex:1;min-width:0}
+  .ligne .libelle b{display:block;font-size:.95rem}
+  .ligne .libelle span{font-size:.82rem;color:var(--texte-doux);line-height:1.4;display:block;margin-top:.15rem}
+  .interrupteur{flex:none;width:3.4rem;height:1.9rem;border-radius:999px;position:relative;
+    background:rgba(247,245,238,.16);border:1px solid rgba(247,245,238,.25);transition:background .2s}
+  .interrupteur::after{content:"";position:absolute;top:.2rem;left:.22rem;width:1.4rem;height:1.4rem;
+    border-radius:50%;background:#f7f5ee;transition:transform .2s}
+  .interrupteur[aria-checked="true"]{background:linear-gradient(90deg,var(--vert-fonce),var(--vert))}
+  .interrupteur[aria-checked="true"]::after{transform:translateX(1.5rem)}
+  .seg{display:flex;gap:.35rem;flex-wrap:wrap}
+  .seg button{padding:.5rem .95rem;border-radius:999px;font-weight:800;font-size:.85rem;color:var(--texte-doux);
+    border:1px solid rgba(247,245,238,.22);transition:all .18s}
+  .seg button[aria-pressed="true"]{color:#0a0f0c;background:linear-gradient(180deg,var(--or-clair),var(--or));border-color:transparent}
+  .pastilles-choix{display:flex;gap:.7rem;flex-wrap:wrap}
+  .choix-accent{width:3rem;height:3rem;border-radius:50%;border:2px solid rgba(247,245,238,.3);
+    display:grid;place-items:center;font-size:.65rem;font-weight:800;color:#0a0f0c;transition:all .18s}
+  .choix-accent[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px var(--bord);transform:scale(1.08)}
+  .choix-fond{width:4.6rem;border-radius:.8rem;overflow:hidden;border:2px solid rgba(247,245,238,.25);
+    padding:0;transition:all .18s;background:none}
+  .choix-fond img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+  .choix-fond span{display:block;font-size:.68rem;font-weight:800;padding:.3rem .2rem;background:rgba(4,7,10,.8)}
+  .choix-fond[aria-pressed="true"]{border-color:var(--or);box-shadow:0 0 0 3px var(--bord)}
+  input[type="range"]{accent-color:var(--or);width:9rem;cursor:pointer}
+  .champ{display:flex;gap:.5rem;flex-wrap:wrap}
+  .champ input{background:rgba(247,245,238,.08);border:1px solid rgba(247,245,238,.25);border-radius:999px;
+    padding:.6rem 1.05rem;font-weight:700;min-width:0;flex:1}
+  .champ input::placeholder{color:rgba(247,245,238,.45)}
+  .palette{display:flex;gap:.6rem;margin:1rem 0 .3rem}
+  .palette figure{flex:1;text-align:center}
+  .palette i{display:block;height:2.6rem;border-radius:.7rem;border:1px solid rgba(247,245,238,.2)}
+  .palette figcaption{margin-top:.4rem;font-size:.68rem;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--texte-doux)}
+
+  /* ---------- Panneaux / overlays ---------- */
+  .voile{position:fixed;inset:0;z-index:20;background:rgba(2,4,6,.68);backdrop-filter:blur(6px);
+    display:none;place-items:center;padding:1rem;overflow-y:auto}
+  .voile.ouvert{display:grid}
+  .panneau{width:min(32rem,100%);border-radius:1.4rem;overflow:hidden;margin:auto;
+    background:linear-gradient(165deg,rgba(10,20,15,.97),rgba(8,8,10,.98) 55%,rgba(26,8,6,.97));
+    border:1px solid var(--bord);box-shadow:0 34px 80px rgba(0,0,0,.7)}
+  .panneau .couverture{display:block;width:100%;aspect-ratio:16/8;object-fit:cover}
+  .panneau .corps{padding:1.5rem 1.8rem 1.8rem}
+  .panneau .categorie{font-size:.7rem}
+  .panneau h2{font-family:"Archivo Black",sans-serif;font-size:1.9rem;margin:.55rem 0 .6rem;line-height:1.05}
+  .panneau p{color:var(--texte-doux);line-height:1.6}
+  .panneau .meta{margin-top:1rem}
+  .panneau .actions{margin-top:1.4rem}
+  .panneau .btn{padding:.75rem 1.4rem}
+  .atouts{list-style:none;margin-top:1.1rem;display:grid;gap:.5rem}
+  .atouts li{display:flex;gap:.6rem;align-items:flex-start;color:var(--texte);font-size:.95rem;line-height:1.45}
+  .atouts li::before{content:"✕";color:var(--vert);font-weight:800;flex:none}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.2rem}
+  .stats div{text-align:center;background:rgba(247,245,238,.06);border:1px solid rgba(247,245,238,.14);
+    border-radius:1rem;padding:.9rem .4rem}
+  .stats b{display:block;font-family:"Archivo Black",sans-serif;font-size:1.4rem;color:var(--or)}
+  .stats span{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--texte-doux)}
+  .profil-tete{display:flex;align-items:center;gap:1rem}
+  .profil-tete .avatar{width:4rem;height:4rem;font-size:1.1rem}
+  .profil-tete h2{margin:0}
+  .profil-tete p{font-size:.9rem}
+  .sous-titre{font-size:.75rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--or);margin:1.3rem 0 .6rem}
+
+  /* Recherche */
+  .recherche-boite{width:min(42rem,100%);margin:auto;border-radius:1.4rem;overflow:hidden;
+    background:linear-gradient(165deg,rgba(10,20,15,.97),rgba(8,8,10,.98));
+    border:1px solid var(--bord);box-shadow:0 34px 80px rgba(0,0,0,.7)}
+  .recherche-champ{display:flex;align-items:center;gap:.8rem;padding:1.1rem 1.3rem;
+    border-bottom:1px solid rgba(247,245,238,.14)}
+  .recherche-champ svg{width:1.3rem;height:1.3rem;fill:none;stroke:var(--or);stroke-width:2;stroke-linecap:round;flex:none}
+  .recherche-champ input{flex:1;background:none;border:0;outline:none;font-size:1.15rem;font-weight:700;min-width:0}
+  .recherche-champ input::placeholder{color:rgba(247,245,238,.4)}
+  .resultats{max-height:min(24rem,55dvh);overflow-y:auto;padding:.6rem}
+  .resultat{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;padding:.6rem .7rem;
+    border-radius:1rem;transition:background .15s}
+  .resultat:hover,.resultat.surbrillance{background:rgba(247,245,238,.09)}
+  .resultat img,.resultat .mini-icone{width:3.4rem;height:3.4rem;border-radius:.8rem;object-fit:cover;flex:none}
+  .resultat .mini-icone{display:grid;place-items:center}
+  .resultat .mini-icone svg{width:1.5rem;height:1.5rem;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .resultat b{display:block;font-size:1rem}
+  .resultat span{font-size:.82rem;color:var(--texte-doux)}
+  .resultat .gratuit{margin-left:auto;color:var(--vert);font-weight:800;font-size:.82rem;flex:none}
+  .aucun-resultat{padding:2rem 1rem;text-align:center;color:var(--texte-doux);line-height:1.6}
+
+  /* Visionneuse média */
+  .visionneuse{width:min(62rem,100%);margin:auto}
+  .visionneuse figure{border-radius:1.4rem;overflow:hidden;border:1px solid var(--bord);
+    box-shadow:0 34px 80px rgba(0,0,0,.75);background:#000}
+  .visionneuse img{width:100%;max-height:72dvh;object-fit:contain;display:block;background:#000}
+  .visionneuse figcaption{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+    padding:1rem 1.3rem;background:var(--verre-fort)}
+  .visionneuse figcaption b{font-family:"Archivo Black",sans-serif}
+  .visionneuse figcaption span{color:var(--texte-doux);font-size:.88rem}
+  .visionneuse .nav-media{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:calc(1.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,1rem);z-index:40;opacity:0;pointer-events:none;
+    display:flex;align-items:center;gap:.6rem;max-width:min(92vw,34rem);
+    background:var(--verre-fort);border:1px solid var(--bord);border-radius:999px;
+    padding:.75rem 1.3rem;font-weight:800;font-size:.92rem;backdrop-filter:blur(12px);
+    box-shadow:0 18px 44px rgba(0,0,0,.6);transition:opacity .25s,transform .25s;text-align:center}
+  .toast.visible{opacity:1;transform:translate(-50%,0)}
+  .toast::before{content:"";width:.6rem;height:.6rem;border-radius:50%;flex:none;
+    background:var(--vert);box-shadow:0 0 12px var(--vert)}
+
+  @media (max-width:860px){
+    .scene{padding:.7rem .9rem .6rem}
+    .barre{gap:.55rem}
+    .logo{gap:.5rem}
+    .marque{width:2.1rem;height:2.1rem}
+    .logo .nom{font-size:.95rem}
+    .onglets{order:3;width:100%;margin-left:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem}
+    .onglets button{padding:.5rem .15rem;font-size:.82rem}
+    .droite{margin-left:auto;gap:.45rem}
+    .icone{width:2.3rem;height:2.3rem}
+    .avatar{width:2.3rem;height:2.3rem;font-size:.68rem}
+    .profil .qui{display:none}
+    .heure{display:none}
+    .logo .sous{display:none}
+    .fond::after{background:
+      linear-gradient(180deg,rgba(4,7,10,.78) 0%,rgba(4,7,10,.42) 30%,rgba(4,7,10,.55) 58%,rgba(4,7,10,.95) 100%)}
+    .desc{color:rgba(247,245,238,.92);text-shadow:0 2px 12px rgba(0,0,0,.8);font-size:.95rem}
+    #vue-accueil{overflow-y:auto;scrollbar-width:none}
+    #vue-accueil::-webkit-scrollbar{display:none}
+    .heros{flex:0 0 auto;justify-content:flex-start;padding:.9rem 0 .8rem}
+    h1{font-size:clamp(2rem,10.5vw,3rem);margin:.5rem 0 .6rem}
+    .meta{margin-top:.75rem}
+    .actions{margin-top:1rem;gap:.55rem}
+    .btn{padding:.7rem 1.25rem;font-size:.95rem}
+    .btn-rond{width:2.8rem;height:2.8rem}
+    .tuiles{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;align-items:start;gap:.55rem;padding-bottom:.6rem}
+    .tuile,.tuile.actif{width:auto}
+    .tuile.actif{transform:translateY(-4px)}
+    .tuile .etiquette{white-space:normal;font-size:.72rem;line-height:1.25;min-height:1.8em}
+    .tuile.actif .etiquette{font-size:.76rem}
+    .pied{gap:.4rem;padding-top:.55rem;font-size:.8rem}
+    .signature{margin-left:auto;font-size:.78rem}
+    .aide.clavier{display:none}
+    .grille{grid-template-columns:1fr}
+    .tri{margin-left:0}
+    .panneau .corps{padding:1.25rem 1.2rem 1.4rem}
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .ligne{flex-wrap:wrap}
+    input[type="range"]{width:100%}
+  }
+</style>
+</head>
+<body data-accent="dore">
+  <div class="fond" aria-hidden="true">
+    <img id="fond-a" class="visible" src="assets/img-ea5a963c4db4.webp" alt="" />
+    <img id="fond-b" src="assets/img-ea5a963c4db4.webp" alt="" />
+  </div>
+  <div class="lueur" aria-hidden="true"></div>
+
+  <div class="scene">
+    <header class="barre">
+      <a class="logo" href="#" id="logo" aria-label="Madinina Store — accueil">
+        <span class="marque" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1.1 12.5H6.6z"/><path d="M9 10.5V6.8a3 3 0 0 1 6 0v3.7"/></svg>
+        </span>
+        <span>
+          <span class="nom">MADININA <em>STORE</em></span>
+          <span class="sous">972 · MARTINIQUE</span>
+        </span>
+      </a>
+
+      <nav class="onglets" role="tablist" aria-label="Sections du Madinina Store">
+        <button role="tab" aria-selected="true" data-vue="accueil">Accueil</button>
+        <button role="tab" aria-selected="false" data-vue="boutique">Boutique</button>
+        <button role="tab" aria-selected="false" data-vue="biblio">Bibliothèque</button>
+        <button role="tab" aria-selected="false" data-vue="media">Média</button>
+      </nav>
+
+      <div class="droite">
+        <span class="manette" id="manette" title="Manette connectée">● Manette</span>
+        <button class="icone" aria-label="Rechercher un jeu ou une section" id="btn-recherche">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        </button>
+        <button class="icone" aria-label="Paramètres" id="btn-params">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+        </button>
+        <button class="profil" id="btn-profil" aria-label="Mon profil">
+          <span class="avatar" id="avatar" data-style="madinina" aria-hidden="true">K972</span>
+          <span class="qui"><b id="pseudo-affiche">Kaboom972</b><span id="statut-affiche" data-statut="En ligne">● En ligne</span></span>
+        </button>
+        <button class="heure" id="heure" aria-label="Heure actuelle — afficher la date"></button>
+      </div>
+    </header>
+
+    <!-- ===== ACCUEIL ===== -->
+    <main class="vue actif" id="vue-accueil">
+      <section class="heros" id="heros" aria-live="polite">
+        <span class="categorie" id="hero-categorie">Boutique</span>
+        <h1 id="hero-titre">Madinina <span class="or">Store</span></h1>
+        <p class="desc" id="hero-desc"></p>
+        <div class="meta" id="hero-meta"></div>
+        <div class="actions">
+          <button class="btn btn-plein" id="btn-principal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <span id="btn-principal-texte">Voir les jeux</span>
+          </button>
+          <button class="btn btn-verre" id="btn-infos">Plus d'infos</button>
+          <button class="btn-rond" id="btn-favori-hero" aria-pressed="false" aria-label="Ajouter aux favoris" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.7c0 6.1-8.5 11.2-8.5 11.2z"/></svg>
+          </button>
+          <button class="btn btn-verre" id="btn-biblio-hero" hidden>＋ Bibliothèque</button>
+        </div>
+      </section>
+      <nav class="tuiles" id="tuiles" aria-label="Jeux et sections du Madinina Store"></nav>
+    </main>
+
+    <!-- ===== BOUTIQUE ===== -->
+    <section class="vue" id="vue-boutique" aria-labelledby="titre-boutique">
+      <div class="vue-defile">
+        <div class="vue-tete">
+          <button class="btn-retour" data-retour>○ Retour</button>
+          <div>
+            <h2 id="titre-boutique">Bouti<span class="or">que</span></h2>
+            <p>Les trois jeux de Kaboom972, gratuits et jouables tout de suite dans ton navigateur. Ajoute-les à ta bibliothèque et mets tes préférés en favori.</p>
+          </div>
+        </div>
+        <div class="outils" role="group" aria-label="Filtrer les jeux">
+          <button class="filtre" data-filtre-boutique="tous" aria-pressed="true">Tous</button>
+          <button class="filtre" data-filtre-boutique="Survie" aria-pressed="false">Survie</button>
+          <button class="filtre" data-filtre-boutique="Battle Royale" aria-pressed="false">Battle Royale</button>
+          <button class="filtre" data-filtre-boutique="Action" aria-pressed="false">Action</button>
+          <button class="filtre" data-filtre-boutique="favoris" aria-pressed="false">♥ Favoris</button>
+          <label class="tri">Trier
+            <select id="tri-boutique" aria-label="Trier les jeux de la boutique">
+              <option value="nom">Nom A → Z</option>
+              <option value="nom-desc">Nom Z → A</option>
+              <option value="joues">Plus joués</option>
+            </select>
+          </label>
+        </div>
+        <div class="grille" id="grille-boutique"></div>
+        <div class="vide" id="vide-boutique" hidden>
+          <h3>Aucun jeu ici</h3>
+          <p id="vide-boutique-texte">Aucun jeu ne correspond à ce filtre.</p>
+          <button class="btn btn-plein" id="btn-vide-boutique">Voir tous les jeux</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BIBLIOTHÈQUE ===== -->
+    <section class="vue" id="vue-biblio" aria-labelledby="titre-biblio">
+      <div class="vue-defile">
+        <div class="vue-tete">
+          <button class="btn-retour" data-retour>○ Retour</button>
+          <div>
+            <h2 id="titre-biblio">Biblio<span class="or">thèque</span></h2>
+            <p><span class="compteur" id="compteur-biblio"></span> — tes jeux rangés sous la bannière verte, rouge, noire et dorée. Lance, mets en favori ou retire un jeu quand tu veux.</p>
+          </div>
+        </div>
+        <div class="outils" role="group" aria-label="Filtrer la bibliothèque">
+          <button class="filtre" data-filtre-biblio="tous" aria-pressed="true">Tous mes jeux</button>
+          <button class="filtre" data-filtre-biblio="favoris" aria-pressed="false">♥ Favoris</button>
+          <button class="filtre" data-filtre-biblio="recents" aria-pressed="false">Récemment joués</button>
+          <label class="tri">Trier
+            <select id="tri-biblio" aria-label="Trier la bibliothèque">
+              <option value="nom">Nom A → Z</option>
+              <option value="recent">Dernier lancement</option>
+              <option value="joues">Plus joués</option>
+            </select>
+          </label>
+        </div>
+        <div class="grille" id="grille-biblio"></div>
+        <div class="vide" id="vide-biblio" hidden>
+          <h3 id="vide-biblio-titre">Bibliothèque vide</h3>
+          <p id="vide-biblio-texte">Tu n'as encore aucun jeu ici. Passe par la boutique, ils sont gratuits.</p>
+          <button class="btn btn-plein" data-aller="boutique">Aller à la boutique</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MÉDIA ===== -->
+    <section class="vue" id="vue-media" aria-labelledby="titre-media">
+      <div class="vue-defile">
+        <div class="vue-tete">
+          <button class="btn-retour" data-retour>○ Retour</button>
+          <div>
+            <h2 id="titre-media"><span class="or">Média</span></h2>
+            <p>Les visuels du Madinina Store et de tes jeux. Touche une image pour la voir en plein écran et la télécharger.</p>
+          </div>
+        </div>
+        <div class="outils" role="group" aria-label="Filtrer les médias">
+          <button class="filtre" data-filtre-media="tous" aria-pressed="true">Tout</button>
+          <button class="filtre" data-filtre-media="jeu" aria-pressed="false">Jeux</button>
+          <button class="filtre" data-filtre-media="fond" aria-pressed="false">Fonds d'écran</button>
+        </div>
+        <div class="grille" id="grille-media"></div>
+      </div>
+    </section>
+
+    <!-- ===== PARAMÈTRES ===== -->
+    <section class="vue" id="vue-reglages" aria-labelledby="titre-reglages">
+      <div class="vue-defile">
+        <div class="vue-tete">
+          <button class="btn-retour" data-retour>○ Retour</button>
+          <div>
+            <h2 id="titre-reglages">Para<span class="or">mètres</span></h2>
+            <p>Thème, fond d'écran, sons et profil : chaque réglage s'applique immédiatement à toute l'interface.</p>
+          </div>
+        </div>
+        <div class="reglages-grille">
+          <div class="groupe">
+            <h3>Apparence</h3>
+            <div class="ligne">
+              <div class="libelle"><b>Couleur d'accent</b><span>La couleur des boutons, onglets et sélections.</span></div>
+              <div class="pastilles-choix" role="group" aria-label="Couleur d'accent">
+                <button class="choix-accent" data-accent="dore" aria-pressed="true" style="background:linear-gradient(150deg,#ffe9a8,#b97f0e)">Doré</button>
+                <button class="choix-accent" data-accent="vert" aria-pressed="false" style="background:linear-gradient(150deg,#5cf2a2,#007a3d)">Vert</button>
+                <button class="choix-accent" data-accent="rouge" aria-pressed="false" style="background:linear-gradient(150deg,#ff9a6e,#c2160a);color:#fff">Rouge</button>
+              </div>
+            </div>
+            <div class="ligne">
+              <div class="libelle"><b>Fond d'écran de l'accueil</b><span>Le visuel derrière la boutique et les sections.</span></div>
+            </div>
+            <div class="pastilles-choix" role="group" aria-label="Fond d'écran" id="choix-fonds"></div>
+            <div class="ligne">
+              <div class="libelle"><b>Animations</b><span>Fondus et mouvements de l'interface.</span></div>
+              <button class="interrupteur" id="reg-animations" role="switch" aria-checked="true" aria-label="Animations"></button>
+            </div>
+          </div>
+
+          <div class="groupe">
+            <h3>Son</h3>
+            <div class="ligne">
+              <div class="libelle"><b>Sons d'interface</b><span>Petits sons de navigation, comme sur console.</span></div>
+              <button class="interrupteur" id="reg-sons" role="switch" aria-checked="true" aria-label="Sons d'interface"></button>
+            </div>
+            <div class="ligne">
+              <div class="libelle"><b>Volume</b><span id="volume-texte">60 %</span></div>
+              <input type="range" id="reg-volume" min="0" max="100" value="60" aria-label="Volume des sons d'interface" />
+            </div>
+            <div class="ligne">
+              <div class="libelle"><b>Tester</b><span>Écoute le son de validation.</span></div>
+              <button class="btn-petit verre" id="btn-test-son">▶ Écouter</button>
+            </div>
+          </div>
+
+          <div class="groupe">
+            <h3>Profil et horloge</h3>
+            <div class="ligne">
+              <div class="libelle"><b>Pseudo</b><span>Affiché en haut à droite et dans ton profil.</span></div>
+            </div>
+            <form class="champ" id="form-pseudo">
+              <input id="champ-pseudo" type="text" maxlength="24" value="Kaboom972" aria-label="Ton pseudo" autocomplete="off" />
+              <button class="btn-petit plein" type="submit">Appliquer</button>
+            </form>
+            <div class="ligne">
+              <div class="libelle"><b>Statut</b><span>Visible à côté de ton pseudo.</span></div>
+              <div class="seg" role="group" aria-label="Statut" id="seg-statut">
+                <button data-statut="En ligne" aria-pressed="true">En ligne</button>
+                <button data-statut="Occupé" aria-pressed="false">Occupé</button>
+                <button data-statut="Absent" aria-pressed="false">Absent</button>
+                <button data-statut="Hors ligne" aria-pressed="false">Hors ligne</button>
+              </div>
+            </div>
+            <div class="ligne">
+              <div class="libelle"><b>Format de l'heure</b><span>L'horloge en haut à droite.</span></div>
+              <div class="seg" role="group" aria-label="Format de l'heure" id="seg-heure">
+                <button data-heure="24" aria-pressed="true">24 h</button>
+                <button data-heure="12" aria-pressed="false">12 h</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="groupe">
+            <h3>À propos</h3>
+            <p style="color:var(--texte-doux);line-height:1.6">Madinina Store — version 1.00<br/>Créé par <b style="color:var(--or)">Kaboom972</b> · 972, Martinique</p>
+            <div class="palette" aria-label="Palette du thème">
+              <figure><i style="background:linear-gradient(160deg,#00e676,#007a3d)"></i><figcaption>Vert</figcaption></figure>
+              <figure><i style="background:linear-gradient(160deg,#ff4638,#8f1008)"></i><figcaption>Rouge</figcaption></figure>
+              <figure><i style="background:linear-gradient(160deg,#1a211d,#04070a)"></i><figcaption>Noir</figcaption></figure>
+              <figure><i style="background:linear-gradient(160deg,#ffe9a8,#b97f0e)"></i><figcaption>Doré</figcaption></figure>
+            </div>
+            <div class="ligne">
+              <div class="libelle"><b>Manette</b><span>Branche une manette : croix directionnelle pour naviguer, ✕ pour valider, ○ pour revenir, △ pour les favoris.</span></div>
+            </div>
+            <div class="ligne">
+              <div class="libelle"><b>Réinitialiser</b><span>Accent doré, fond Madinina, sons et animations activés, pseudo Kaboom972.</span></div>
+              <button class="btn-petit verre danger" id="btn-reset">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pied">
+      <span class="aide clavier">
+        <button class="touche" id="pied-gauche" aria-label="Tuile précédente">←</button>
+        <button class="touche" id="pied-droite" aria-label="Tuile suivante">→</button> Naviguer
+      </span>
+      <button class="aide" id="pied-valider"><span class="touche vert">✕</span> <span id="pied-valider-texte">Ouvrir</span></button>
+      <button class="aide" id="pied-retour"><span class="touche rouge">○</span> Retour</button>
+      <button class="aide clavier" id="pied-recherche"><span class="touche triangle">△</span> Rechercher</button>
+      <span class="signature">Créé par <b>Kaboom972</b>
+        <span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span>
+      </span>
+    </footer>
+  </div>
+
+  <!-- Panneau fiche / profil / infos -->
+  <div class="voile" id="voile" role="dialog" aria-modal="true" aria-labelledby="panneau-titre">
+    <div class="panneau">
+      <img class="couverture" id="panneau-couverture" src="assets/img-ea5a963c4db4.webp" alt="" />
+      <div class="corps">
+        <div id="panneau-haut"><h2 id="panneau-titre">Madinina Store</h2></div>
+        <p id="panneau-texte"></p>
+        <div class="meta" id="panneau-meta"></div>
+        <div id="panneau-extra"></div>
+        <div class="actions" id="panneau-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recherche -->
+  <div class="voile" id="voile-recherche" role="dialog" aria-modal="true" aria-label="Recherche">
+    <div class="recherche-boite">
+      <div class="recherche-champ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="champ-recherche" type="search" placeholder="Rechercher un jeu, une section…" autocomplete="off" aria-label="Rechercher un jeu ou une section" />
+        <button class="btn-petit verre" id="btn-fermer-recherche">○ Fermer</button>
+      </div>
+      <div class="resultats" id="resultats" role="listbox" aria-label="Résultats de recherche"></div>
+    </div>
+  </div>
+
+  <!-- Visionneuse média -->
+  <div class="voile" id="voile-media" role="dialog" aria-modal="true" aria-label="Visionneuse d'image">
+    <div class="visionneuse">
+      <figure>
+        <img id="media-plein" src="assets/img-ea5a963c4db4.webp" alt="" />
+        <figcaption>
+          <div><b id="media-titre"></b><br/><span id="media-sous"></span></div>
+          <div class="nav-media">
+            <button class="btn-petit verre" id="media-prec">← Précédente</button>
+            <button class="btn-petit verre" id="media-suiv">Suivante →</button>
+            <a class="btn-petit plein" id="media-telecharger" href="assets/img-ea5a963c4db4.webp" download>Télécharger</a>
+            <button class="btn-petit verre" id="media-fermer">○ Fermer</button>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  /* ================= Données ================= */
+  var ICONES = {
+    boutique: '<path d="M5.5 8h13l-1.1 12.5H6.6z"/><path d="M9 10.5V6.8a3 3 0 0 1 6 0v3.7"/>',
+    biblio: '<rect x="4" y="4" width="6.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="16" rx="1.2"/><path d="M7.2 8h.01M16.8 8h.01"/>',
+    media: '<rect x="3.5" y="5" width="17" height="14" rx="2.4"/><path d="m10.5 9.5 4.5 2.5-4.5 2.5z"/>',
+    reglages: '<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.1"/><circle cx="10" cy="12" r="2.1"/><circle cx="18" cy="17" r="2.1"/>',
+    profil: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    coeur: '<path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.7c0 6.1-8.5 11.2-8.5 11.2z"/>'
+  };
+
+  var JEUX = [
+    { id:'largnycraft', nom:'LargnyCraft', genre:'Survie / Créatif', famille:'Survie',
+      titre:'Largny<span class="or">Craft</span>',
+      desc:"Un monde de blocs en 3D réaliste : soleil, ombres, eau, forêts et montagnes. Casse, construis, explore — et survis à la nuit. Quêtes, boutique, météo, boss et menu cheat complet.",
+      meta:['Gratuit','Version 1.00','Survie / Créatif','Sauvegarde auto'],
+      atouts:['Monde de blocs 3D réaliste : soleil, ombres et eau','Modes Survie et Créatif','Quêtes, boutique, météo et boss','Menu cheat complet et sauvegarde automatique'],
+      lien:'https://kaboom972.github.io/LargnyCraft/',
+      fond:'linear-gradient(160deg,#00b35c,#063d22 70%)', image:'assets/img-e4a33ff7c557.webp' },
+    { id:'battle', nom:'Battle Island Largny', genre:'Battle Royale 3D', famille:'Battle Royale',
+      titre:'Battle Island <span class="or">Largny</span>',
+      desc:"Battle Royale 3D sur l'île : missions, 12 skins, 3 boss, 7 pouvoirs et 20 armes. Multijoueur en ligne, salons jusqu'à 20 joueurs — le salon ILE t'attend.",
+      meta:['Gratuit','Version 1.00','Multijoueur','20 armes · 7 pouvoirs'],
+      atouts:['Multijoueur en ligne, salons jusqu\'à 20 joueurs','20 armes et 7 pouvoirs','12 skins à débloquer et 3 boss','Missions et sauvegarde de ta progression'],
+      lien:'https://kaboom972.github.io/Battle-Island-Largny/',
+      fond:'linear-gradient(160deg,#f03024,#5c0a04 72%)', image:'assets/img-4654bedcc181.webp' },
+    { id:'venom', nom:'Venom Rift', genre:'Action', famille:'Action',
+      titre:'Venom <span class="or">Rift</span>',
+      desc:"Franchis la faille, esquive, frappe fort. Le rouge volcan, le noir et le vert venin du Madinina Store en pleine action.",
+      meta:['Gratuit','Version 1.00','Action'],
+      atouts:['Action rapide au cœur de la faille','Univers rouge volcan, noir et vert venin','Gratuit, sans installation, direct dans le navigateur'],
+      lien:'https://kaboom972.github.io/Venom-Rift/',
+      fond:'linear-gradient(160deg,#2a0d0a,#04070a 75%)', image:'assets/img-e5a2436a8f6d.webp' }
+  ];
+
+  var SECTIONS = {
+    boutique:{ vue:'boutique', nom:'Boutique', categorie:'Boutique · Madinina Store',
+      titre:'Madinina <span class="or">Store</span>', action:'Voir les jeux',
+      desc:"Ta boutique de jeux aux couleurs de la Martinique : vert émeraude, rouge volcan, noir profond et doré. Trois jeux de Kaboom972, gratuits et jouables tout de suite.",
+      meta:['3 jeux','Gratuit','Version 1.00'], fond:'linear-gradient(160deg,#0a2e1c,#04070a)', image:null, icone:'boutique' },
+    biblio:{ vue:'biblio', nom:'Bibliothèque', categorie:'Collection · Mes jeux',
+      titre:'Biblio<span class="or">thèque</span>', action:'Ouvrir ma bibliothèque',
+      desc:"Tous tes jeux au même endroit : LargnyCraft, Battle Island Largny et Venom Rift, rangés sous la bannière verte, rouge, noire et dorée.",
+      meta:['Mes jeux','Version 1.00'], fond:'linear-gradient(160deg,#8a5f08,#241a02 75%)', icone:'biblio' },
+    media:{ vue:'media', nom:'Média', categorie:'Visuels · Fonds d\'écran',
+      titre:'<span class="or">Média</span>', action:'Ouvrir la galerie',
+      desc:"Les visuels de tes jeux et les fonds d'écran du Madinina Store, en plein écran et téléchargeables.",
+      meta:['Galerie','Plein écran'], fond:'linear-gradient(160deg,#0d4d2b,#8f1008 130%)', icone:'media' },
+    reglages:{ vue:'reglages', nom:'Paramètres', categorie:'Système · Thème',
+      titre:'Para<span class="or">mètres</span>', action:'Ouvrir les paramètres',
+      desc:"Accent doré, vert ou rouge, fond d'écran, sons d'interface, animations, pseudo et statut : tout se règle et s'applique tout de suite.",
+      meta:['Thème Madinina','Sons','Profil'], fond:'linear-gradient(160deg,#1c2620,#04070a 78%)', icone:'reglages' }
+  };
+
+  var TUILES = [
+    { type:'section', ref:'boutique' },
+    { type:'jeu', ref:'largnycraft' },
+    { type:'jeu', ref:'battle' },
+    { type:'jeu', ref:'venom' },
+    { type:'section', ref:'biblio' },
+    { type:'section', ref:'media' },
+    { type:'section', ref:'reglages' }
+  ];
+
+  var MEDIAS = [
+    { src:'assets/img-ea5a963c4db4.webp', titre:'Baie Madinina au couchant', sous:'Fond d\'écran officiel du Madinina Store', type:'fond' },
+    { src:'assets/img-e4a33ff7c557.webp', titre:'LargnyCraft', sous:'Le village et le volcan, monde de blocs 3D', type:'jeu' },
+    { src:'assets/img-4654bedcc181.webp', titre:'Battle Island Largny', sous:'L\'île du Battle Royale vue du ciel', type:'jeu' },
+    { src:'assets/img-e5a2436a8f6d.webp', titre:'Venom Rift', sous:'La faille de lave, rouge volcan et vert venin', type:'jeu' }
+  ];
+
+  /* ================= État (session) ================= */
+  var etat = {
+    vue:'accueil', tuile:0,
+    biblio:{ largnycraft:true, battle:true, venom:true },
+    favoris:{}, lancements:{}, dernier:{},
+    pseudo:'Kaboom972', statut:'En ligne', avatar:'madinina',
+    accent:'dore', fondChoisi:'assets/img-ea5a963c4db4.webp',
+    sons:true, volume:0.6, animations:true, heure24:true,
+    filtreBoutique:'tous', filtreBiblio:'tous', filtreMedia:'tous',
+    mediaIndex:0, mediaListe:MEDIAS.slice()
+  };
+
+  function jeu(id){ for (var i=0;i<JEUX.length;i++) if (JEUX[i].id===id) return JEUX[i]; return null; }
+  function $(id){ return document.getElementById(id); }
+  function echap(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  /* ================= Sons d'interface ================= */
+  var audioCtx = null;
+  function son(freq, duree, type){
+    if (!etat.sons || etat.volume <= 0) return;
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(etat.volume * 0.14, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (duree || 0.12));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (duree || 0.12));
+    }catch(e){}
+  }
+  function sonNav(){ son(660, .07); }
+  function sonValider(){ son(880, .1); setTimeout(function(){ son(1320, .14); }, 70); }
+  function sonRetour(){ son(440, .1); }
+  function sonFavori(){ son(1046, .12, 'triangle'); }
+
+  /* ================= Toast ================= */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('visible'); }, 2600);
+  }
+
+  /* ================= Fond ================= */
+  var fonds = [$('fond-a'), $('fond-b')], fondVisible = 0, fondActuel = etat.fondChoisi;
+  function changerFond(src){
+    if (src === fondActuel && fonds[fondVisible].classList.contains('visible')) return;
+    fondActuel = src;
+    var autre = fonds[1 - fondVisible];
+    if (autre.getAttribute('src') !== src) autre.setAttribute('src', src);
+    autre.classList.add('visible');
+    fonds[fondVisible].classList.remove('visible');
+    fondVisible = 1 - fondVisible;
+  }
+
+  /* ================= Navigation entre vues ================= */
+  var VUES = ['accueil','boutique','biblio','media','reglages'];
+  function allerVue(vue, silencieux){
+    etat.vue = vue;
+    VUES.forEach(function(v){ $('vue-' + v).classList.toggle('actif', v === vue); });
+    document.querySelectorAll('.onglets [data-vue]').forEach(function(o){
+      o.setAttribute('aria-selected', o.getAttribute('data-vue') === vue ? 'true' : 'false');
+    });
+    if (vue === 'boutique') renderBoutique();
+    if (vue === 'biblio') renderBiblio();
+    if (vue === 'media') renderMedia();
+    if (vue === 'accueil') majHero(false);
+    else changerFond(etat.fondChoisi);
+    $('pied-valider-texte').textContent = vue === 'accueil' ? (tuileActuelle().type === 'jeu' ? 'Jouer' : 'Ouvrir') : 'Accueil';
+    if (!silencieux) sonNav();
+    var defile = document.querySelector('#vue-' + vue + ' .vue-defile');
+    if (defile) defile.scrollTop = 0;
+  }
+  function retour(){
+    if ($('voile-media').classList.contains('ouvert')) { fermerMedia(); return; }
+    if ($('voile-recherche').classList.contains('ouvert')) { fermerRecherche(); return; }
+    if ($('voile').classList.contains('ouvert')) { fermerPanneau(); return; }
+    if (etat.vue !== 'accueil') { allerVue('accueil'); sonRetour(); }
+    else if (etat.tuile !== 0) { choisirTuile(0, true); sonRetour(); }
+  }
+
+  /* ================= Accueil : tuiles + héros ================= */
+  var navTuiles = $('tuiles');
+  function tuileActuelle(){ return TUILES[etat.tuile]; }
+  function donneesTuile(t){ return t.type === 'jeu' ? jeu(t.ref) : SECTIONS[t.ref]; }
+
+  function construireTuiles(){
+    navTuiles.innerHTML = '';
+    TUILES.forEach(function(t, i){
+      var d = donneesTuile(t);
+      var b = document.createElement('button');
+      b.className = 'tuile' + (i === etat.tuile ? ' actif' : '');
+      b.setAttribute('aria-label', d.nom + (t.type === 'jeu' ? ' — gratuit, jouer' : ' — ouvrir'));
+      b.setAttribute('aria-current', i === etat.tuile ? 'true' : 'false');
+      var image = t.type === 'jeu' ? d.image : (t.ref === 'boutique' ? etat.fondChoisi : null);
+      var visuel = image
+        ? '<img src="' + image + '" alt="" />'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[d.icone] + '</svg>';
+      var sous = '';
+      if (t.type === 'jeu') sous = etat.biblio[t.ref] ? '✓ Bibliothèque · Gratuit' : 'Gratuit';
+      else if (t.ref === 'biblio') sous = nbBiblio() + (nbBiblio() > 1 ? ' jeux' : ' jeu');
+      b.innerHTML = '<span class="visuel" style="background:' + d.fond + '">' +
+        (t.type === 'jeu' ? '<span class="pastille">GRATUIT</span>' : '') +
+        (t.type === 'jeu' && etat.favoris[t.ref]
+          ? '<span class="coeur-tuile"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES.coeur + '</svg></span>' : '') +
+        visuel + '</span><span class="etiquette">' + echap(d.nom) + '</span>' +
+        (sous ? '<span class="sous-etiquette">' + sous + '</span>' : '');
+      b.addEventListener('click', function(){
+        if (etat.tuile === i) lancerTuile(); else choisirTuile(i, true);
+      });
+      b.addEventListener('mouseenter', function(){ if (etat.vue === 'accueil') choisirTuile(i, false); });
+      navTuiles.appendChild(b);
+    });
+  }
+
+  function metaHTML(meta, jeuId){
+    var html = meta.map(function(m){
+      return '<span' + (m === 'Gratuit' ? ' class="prix"' : '') + '>' + echap(m) + '</span>';
+    }).join('');
+    if (jeuId && etat.biblio[jeuId]) html += '<span class="biblio-ok">✓ Dans ta bibliothèque</span>';
+    if (jeuId && etat.lancements[jeuId]) html += '<span>Joué ' + etat.lancements[jeuId] + ' fois</span>';
+    return html;
+  }
+
+  function majHero(animer){
+    var t = tuileActuelle(), d = donneesTuile(t);
+    $('hero-categorie').textContent = t.type === 'jeu' ? 'Jeu · ' + d.genre : d.categorie;
+    $('hero-titre').innerHTML = d.titre;
+    $('hero-desc').textContent = d.desc;
+    $('hero-meta').innerHTML = metaHTML(d.meta, t.type === 'jeu' ? t.ref : null);
+    $('btn-principal-texte').textContent = t.type === 'jeu' ? 'Jouer gratuitement' : d.action;
+    var fav = $('btn-favori-hero'), bib = $('btn-biblio-hero');
+    if (t.type === 'jeu'){
+      fav.hidden = false; bib.hidden = false;
+      fav.setAttribute('aria-pressed', etat.favoris[t.ref] ? 'true' : 'false');
+      fav.setAttribute('aria-label', (etat.favoris[t.ref] ? 'Retirer ' : 'Ajouter ') + d.nom + (etat.favoris[t.ref] ? ' des favoris' : ' aux favoris'));
+      bib.textContent = etat.biblio[t.ref] ? '✓ Dans la bibliothèque' : '＋ Bibliothèque';
+      bib.title = etat.biblio[t.ref] ? 'Toucher pour retirer de la bibliothèque' : 'Ajouter à la bibliothèque';
+    } else { fav.hidden = true; bib.hidden = true; }
+    changerFond(t.type === 'jeu' ? d.image : etat.fondChoisi);
+    $('pied-valider-texte').textContent = t.type === 'jeu' ? 'Jouer' : 'Ouvrir';
+    if (animer !== false){
+      var h = $('heros');
+      h.classList.remove('fondu'); void h.offsetWidth; h.classList.add('fondu');
+    }
+  }
+
+  function choisirTuile(i, defiler){
+    var nouvel = (i + TUILES.length) % TUILES.length;
+    if (nouvel === etat.tuile && defiler !== 'force'){ majHero(false); return; }
+    etat.tuile = nouvel;
+    construireTuiles();
+    majHero(true);
+    sonNav();
+    if (defiler && navTuiles.children[etat.tuile])
+      navTuiles.children[etat.tuile].scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
+  }
+
+  function lancerTuile(){
+    var t = tuileActuelle();
+    if (t.type === 'jeu') jouer(t.ref);
+    else { sonValider(); allerVue(SECTIONS[t.ref].vue, true); }
+  }
+
+  /* ================= Actions jeux ================= */
+  function nbBiblio(){ return JEUX.filter(function(j){ return etat.biblio[j.id]; }).length; }
+  function nbFavoris(){ return JEUX.filter(function(j){ return etat.favoris[j.id]; }).length; }
+  function totalLancements(){ return JEUX.reduce(function(s, j){ return s + (etat.lancements[j.id] || 0); }, 0); }
+
+  function jouer(id){
+    var j = jeu(id);
+    etat.lancements[id] = (etat.lancements[id] || 0) + 1;
+    etat.dernier[id] = Date.now();
+    if (!etat.biblio[id]) etat.biblio[id] = true;
+    sonValider();
+    toast('Lancement de ' + j.nom + '… Bon jeu, ' + etat.pseudo + ' !');
+    window.open(j.lien, '_blank', 'noopener');
+    rafraichirTout();
+  }
+  function basculerFavori(id){
+    etat.favoris[id] = !etat.favoris[id];
+    sonFavori();
+    toast(etat.favoris[id] ? jeu(id).nom + ' ajouté à tes favoris ♥' : jeu(id).nom + ' retiré de tes favoris');
+    rafraichirTout();
+  }
+  function basculerBiblio(id){
+    etat.biblio[id] = !etat.biblio[id];
+    sonValider();
+    toast(etat.biblio[id] ? jeu(id).nom + ' ajouté à ta bibliothèque ✓' : jeu(id).nom + ' retiré de ta bibliothèque');
+    rafraichirTout();
+  }
+  function copierLien(id){
+    var lien = jeu(id).lien;
+    function ok(){ toast('Lien de ' + jeu(id).nom + ' copié : ' + lien); sonValider(); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lien).then(ok, function(){ toast(lien); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = lien; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); ok(); }catch(e){ toast(lien); }
+      document.body.removeChild(ta);
+    }
+  }
+  function rafraichirTout(){
+    construireTuiles();
+    if (etat.vue === 'accueil') majHero(false);
+    if (etat.vue === 'boutique') renderBoutique();
+    if (etat.vue === 'biblio') renderBiblio();
+  }
+
+  /* ================= Cartes jeux (boutique / bibliothèque) ================= */
+  function carteJeu(j, contexte){
+    var dansBiblio = !!etat.biblio[j.id], fav = !!etat.favoris[j.id];
+    var infos = '<span class="prix">Gratuit</span><span>Version 1.00</span>' +
+      (dansBiblio ? '<span class="biblio-ok">✓ Bibliothèque</span>' : '') +
+      (etat.lancements[j.id] ? '<span>Joué ' + etat.lancements[j.id] + ' fois</span>' : '<span>Jamais lancé</span>');
+    return '<article class="carte">' +
+      '<div class="couv"><span class="pastille">GRATUIT</span><img src="' + j.image + '" alt="Visuel de ' + echap(j.nom) + '" /></div>' +
+      '<div class="corps"><span class="genre">' + echap(j.genre) + '</span>' +
+      '<h3>' + echap(j.nom) + '</h3><p>' + echap(j.desc) + '</p>' +
+      '<div class="infos">' + infos + '</div>' +
+      '<div class="boutons">' +
+        '<button class="btn-petit plein" data-action="jouer" data-jeu="' + j.id + '">▶ Jouer</button>' +
+        '<button class="btn-petit verre" data-action="fiche" data-jeu="' + j.id + '">Détails</button>' +
+        '<button class="btn-petit verre coeur" data-action="favori" data-jeu="' + j.id + '" aria-pressed="' + fav + '" aria-label="' + (fav ? 'Retirer des favoris' : 'Ajouter aux favoris') + '">♥</button>' +
+        (contexte === 'biblio'
+          ? '<button class="btn-petit verre danger" data-action="biblio" data-jeu="' + j.id + '">Retirer</button>'
+          : '<button class="btn-petit verre" data-action="biblio" data-jeu="' + j.id + '">' + (dansBiblio ? '✓ Dans la bibliothèque' : '＋ Bibliothèque') + '</button>') +
+      '</div></div></article>';
+  }
+  function trierJeux(liste, tri){
+    var l = liste.slice();
+    if (tri === 'nom') l.sort(function(a,b){ return a.nom.localeCompare(b.nom, 'fr'); });
+    else if (tri === 'nom-desc') l.sort(function(a,b){ return b.nom.localeCompare(a.nom, 'fr'); });
+    else if (tri === 'joues') l.sort(function(a,b){ return (etat.lancements[b.id]||0) - (etat.lancements[a.id]||0); });
+    else if (tri === 'recent') l.sort(function(a,b){ return (etat.dernier[b.id]||0) - (etat.dernier[a.id]||0); });
+    return l;
+  }
+  function renderBoutique(){
+    var f = etat.filtreBoutique;
+    var liste = JEUX.filter(function(j){
+      if (f === 'tous') return true;
+      if (f === 'favoris') return !!etat.favoris[j.id];
+      return j.famille === f;
+    });
+    liste = trierJeux(liste, $('tri-boutique').value);
+    $('grille-boutique').innerHTML = liste.map(function(j){ return carteJeu(j, 'boutique'); }).join('');
+    $('vide-boutique').hidden = liste.length > 0;
+    if (!liste.length)
+      $('vide-boutique-texte').textContent = f === 'favoris'
+        ? 'Tu n\'as pas encore de favori. Touche le ♥ d\'un jeu pour l\'ajouter ici.'
+        : 'Aucun jeu ne correspond à ce filtre.';
+  }
+  function renderBiblio(){
+    var f = etat.filtreBiblio;
+    var liste = JEUX.filter(function(j){
+      if (!etat.biblio[j.id]) return false;
+      if (f === 'favoris') return !!etat.favoris[j.id];
+      if (f === 'recents') return !!etat.dernier[j.id];
+      return true;
+    });
+    liste = trierJeux(liste, $('tri-biblio').value);
+    $('grille-biblio').innerHTML = liste.map(function(j){ return carteJeu(j, 'biblio'); }).join('');
+    $('compteur-biblio').textContent = nbBiblio() + (nbBiblio() > 1 ? ' jeux' : ' jeu');
+    $('vide-biblio').hidden = liste.length > 0;
+    if (!liste.length){
+      if (nbBiblio() === 0){
+        $('vide-biblio-titre').textContent = 'Bibliothèque vide';
+        $('vide-biblio-texte').textContent = 'Tu n\'as encore aucun jeu ici. Passe par la boutique, ils sont gratuits.';
+      } else if (f === 'favoris'){
+        $('vide-biblio-titre').textContent = 'Aucun favori';
+        $('vide-biblio-texte').textContent = 'Touche le ♥ d\'un jeu de ta bibliothèque pour le retrouver ici.';
+      } else {
+        $('vide-biblio-titre').textContent = 'Rien de joué pour l\'instant';
+        $('vide-biblio-texte').textContent = 'Lance un jeu avec le bouton ▶ Jouer, il apparaîtra ici.';
+      }
+    }
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-jeu'), action = b.getAttribute('data-action');
+    if (action === 'jouer') jouer(id);
+    else if (action === 'favori') basculerFavori(id);
+    else if (action === 'biblio') basculerBiblio(id);
+    else if (action === 'fiche') ouvrirFicheJeu(id);
+    else if (action === 'copier') copierLien(id);
+  });
+
+  /* ================= Média ================= */
+  function renderMedia(){
+    var f = etat.filtreMedia;
+    etat.mediaListe = MEDIAS.filter(function(m){ return f === 'tous' || m.type === f; });
+    $('grille-media').innerHTML = etat.mediaListe.map(function(m, i){
+      return '<button class="carte media-carte" data-media="' + i + '" aria-label="Voir en plein écran : ' + echap(m.titre) + '">' +
+        '<span class="couv"><img src="' + m.src + '" alt="' + echap(m.titre) + '" /></span>' +
+        '<span class="corps"><span class="genre">' + (m.type === 'fond' ? 'Fond d\'écran' : 'Jeu') + '</span>' +
+        '<h3>' + echap(m.titre) + '</h3><span>' + echap(m.sous) + '</span></span></button>';
+    }).join('');
+  }
+  function ouvrirMedia(i){
+    etat.mediaIndex = (i + etat.mediaListe.length) % etat.mediaListe.length;
+    var m = etat.mediaListe[etat.mediaIndex];
+    $('media-plein').src = m.src;
+    $('media-plein').alt = m.titre;
+    $('media-titre').textContent = m.titre;
+    $('media-sous').textContent = m.sous + ' · ' + (etat.mediaIndex + 1) + ' / ' + etat.mediaListe.length;
+    $('media-telecharger').href = m.src;
+    $('voile-media').classList.add('ouvert');
+    sonValider();
+    $('media-fermer').focus();
+  }
+  function fermerMedia(){
+    $('voile-media').classList.remove('ouvert');
+    sonRetour();
+  }
+  $('grille-media').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-media]') : null;
+    if (b) ouvrirMedia(parseInt(b.getAttribute('data-media'), 10));
+  });
+  $('media-prec').addEventListener('click', function(){ ouvrirMedia(etat.mediaIndex - 1); });
+  $('media-suiv').addEventListener('click', function(){ ouvrirMedia(etat.mediaIndex + 1); });
+  $('media-fermer').addEventListener('click', fermerMedia);
+  $('media-telecharger').addEventListener('click', function(){ toast('Téléchargement de l\'image…'); });
+  $('voile-media').addEventListener('click', function(e){ if (e.target === $('voile-media')) fermerMedia(); });
+
+  /* ================= Panneau (fiche jeu / section / profil) ================= */
+  var dernierFocus = null;
+  function ouvrirPanneau(){
+    dernierFocus = document.activeElement;
+    $('voile').classList.add('ouvert');
+    var premier = $('panneau-actions').querySelector('button, a');
+    if (premier) premier.focus();
+  }
+  function fermerPanneau(){
+    $('voile').classList.remove('ouvert');
+    sonRetour();
+    if (dernierFocus && dernierFocus.focus) dernierFocus.focus();
+  }
+  function boutonPanneau(html, classe, fn){
+    var b = document.createElement('button');
+    b.className = 'btn ' + classe; b.innerHTML = html;
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function ouvrirFicheJeu(id){
+    var j = jeu(id);
+    var couv = $('panneau-couverture');
+    couv.src = j.image; couv.alt = 'Visuel de ' + j.nom; couv.style.display = 'block';
+    $('panneau-haut').innerHTML = '<span class="categorie">Jeu · ' + echap(j.genre) + '</span>' +
+      '<h2 id="panneau-titre">' + echap(j.nom) + '</h2>';
+    $('panneau-texte').textContent = j.desc + ' Créé par Kaboom972.';
+    $('panneau-meta').innerHTML = metaHTML(j.meta, id);
+    $('panneau-extra').innerHTML = '<ul class="atouts">' +
+      j.atouts.map(function(a){ return '<li>' + echap(a) + '</li>'; }).join('') + '</ul>';
+    var actions = $('panneau-actions'); actions.innerHTML = '';
+    actions.appendChild(boutonPanneau('▶ Jouer maintenant', 'btn-plein', function(){ jouer(id); fermerPanneau(); }));
+    actions.appendChild(boutonPanneau(etat.biblio[id] ? '✓ Dans la bibliothèque' : '＋ Bibliothèque', 'btn-verre', function(){
+      basculerBiblio(id); ouvrirFicheJeu(id);
+    }));
+    actions.appendChild(boutonPanneau(etat.favoris[id] ? '♥ Favori' : '♡ Favori', 'btn-verre', function(){
+      basculerFavori(id); ouvrirFicheJeu(id);
+    }));
+    actions.appendChild(boutonPanneau('Copier le lien', 'btn-verre', function(){ copierLien(id); }));
+    actions.appendChild(boutonPanneau('○ Retour', 'btn-verre', fermerPanneau));
+    sonValider();
+    ouvrirPanneau();
+  }
+  function ouvrirInfosSection(ref){
+    var s = SECTIONS[ref];
+    var couv = $('panneau-couverture');
+    if (ref === 'boutique'){ couv.src = etat.fondChoisi; couv.alt = ''; couv.style.display = 'block'; }
+    else couv.style.display = 'none';
+    $('panneau-haut').innerHTML = '<span class="categorie">' + echap(s.categorie) + '</span>' +
+      '<h2 id="panneau-titre">' + echap(s.nom) + '</h2>';
+    $('panneau-texte').textContent = s.desc + ' Créé par Kaboom972 — Madinina Store, vert, rouge, noir et doré.';
+    $('panneau-meta').innerHTML = metaHTML(s.meta, null);
+    $('panneau-extra').innerHTML =
+      '<div class="palette" aria-label="Palette du thème">' +
+      '<figure><i style="background:linear-gradient(160deg,#00e676,#007a3d)"></i><figcaption>Vert</figcaption></figure>' +
+      '<figure><i style="background:linear-gradient(160deg,#ff4638,#8f1008)"></i><figcaption>Rouge</figcaption></figure>' +
+      '<figure><i style="background:linear-gradient(160deg,#1a211d,#04070a)"></i><figcaption>Noir</figcaption></figure>' +
+      '<figure><i style="background:linear-gradient(160deg,#ffe9a8,#b97f0e)"></i><figcaption>Doré</figcaption></figure></div>';
+    var actions = $('panneau-actions'); actions.innerHTML = '';
+    actions.appendChild(boutonPanneau('▶ ' + echap(s.action), 'btn-plein', function(){
+      fermerPanneau(); allerVue(s.vue);
+    }));
+    actions.appendChild(boutonPanneau('○ Retour', 'btn-verre', fermerPanneau));
+    sonValider();
+    ouvrirPanneau();
+  }
+  function ouvrirProfil(){
+    var couv = $('panneau-couverture'); couv.style.display = 'none';
+    $('panneau-haut').innerHTML =
+      '<div class="profil-tete"><span class="avatar" data-style="' + etat.avatar + '" aria-hidden="true">' + echap(initiales()) + '</span>' +
+      '<div><h2 id="panneau-titre">' + echap(etat.pseudo) + '</h2>' +
+      '<p>● ' + echap(etat.statut) + ' · Madinina Store · 972</p></div></div>';
+    $('panneau-texte').textContent = 'Ton profil de joueur Kaboom972 : tes jeux, tes favoris et tes lancements sur le Madinina Store.';
+    $('panneau-meta').innerHTML = '';
+    var styles = [['madinina','Madinina','conic-gradient(from 210deg,#00d563,#f2c14e,#f03024,#00d563)'],
+                  ['vert','Vert','linear-gradient(150deg,#5cf2a2,#007a3d)'],
+                  ['rouge','Rouge','linear-gradient(150deg,#ff8a5c,#c2160a)'],
+                  ['dore','Doré','linear-gradient(150deg,#ffe9a8,#b97f0e)']];
+    $('panneau-extra').innerHTML =
+      '<div class="stats">' +
+        '<div><b>' + nbBiblio() + '</b><span>Jeux</span></div>' +
+        '<div><b>' + nbFavoris() + '</b><span>Favoris</span></div>' +
+        '<div><b>' + totalLancements() + '</b><span>Lancements</span></div>' +
+      '</div>' +
+      '<p class="sous-titre">Couleur de l\'avatar</p>' +
+      '<div class="pastilles-choix" role="group" aria-label="Couleur de l\'avatar">' +
+      styles.map(function(st){
+        return '<button class="choix-accent" data-avatar="' + st[0] + '" aria-pressed="' + (etat.avatar === st[0]) +
+          '" style="background:' + st[2] + '" aria-label="Avatar ' + st[1] + '"></button>';
+      }).join('') + '</div>' +
+      '<p class="sous-titre">Statut</p>' +
+      '<div class="seg" role="group" aria-label="Statut">' +
+      ['En ligne','Occupé','Absent','Hors ligne'].map(function(st){
+        return '<button data-statut-profil="' + st + '" aria-pressed="' + (etat.statut === st) + '">' + st + '</button>';
+      }).join('') + '</div>';
+    $('panneau-extra').querySelectorAll('[data-avatar]').forEach(function(b){
+      b.addEventListener('click', function(){
+        etat.avatar = b.getAttribute('data-avatar');
+        majProfil(); sonFavori(); toast('Avatar mis à jour');
+        ouvrirProfil();
+      });
+    });
+    $('panneau-extra').querySelectorAll('[data-statut-profil]').forEach(function(b){
+      b.addEventListener('click', function(){
+        definirStatut(b.getAttribute('data-statut-profil'));
+        ouvrirProfil();
+      });
+    });
+    var actions = $('panneau-actions'); actions.innerHTML = '';
+    actions.appendChild(boutonPanneau('Ma bibliothèque', 'btn-plein', function(){ fermerPanneau(); allerVue('biblio'); }));
+    actions.appendChild(boutonPanneau('Paramètres', 'btn-verre', function(){ fermerPanneau(); allerVue('reglages'); }));
+    actions.appendChild(boutonPanneau('○ Retour', 'btn-verre', fermerPanneau));
+    sonValider();
+    ouvrirPanneau();
+  }
+  $('voile').addEventListener('click', function(e){ if (e.target === $('voile')) fermerPanneau(); });
+
+  /* ================= Recherche ================= */
+  function sansAccents(s){
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  var INDEX_RECHERCHE = JEUX.map(function(j){
+      return { type:'jeu', ref:j.id, nom:j.nom, sous:'Jeu · ' + j.genre + ' · Gratuit', image:j.image, fond:j.fond,
+               mots:sansAccents(j.nom + ' ' + j.genre + ' ' + j.desc) };
+    }).concat([
+      { type:'section', ref:'boutique', nom:'Boutique', sous:'Section · Tous les jeux gratuits', icone:'boutique', fond:SECTIONS.boutique.fond, mots:'boutique magasin jeux gratuit acheter' },
+      { type:'section', ref:'biblio', nom:'Bibliothèque', sous:'Section · Mes jeux', icone:'biblio', fond:SECTIONS.biblio.fond, mots:'bibliotheque mes jeux collection' },
+      { type:'section', ref:'media', nom:'Média', sous:'Section · Visuels et fonds d\'écran', icone:'media', fond:SECTIONS.media.fond, mots:'media galerie images photos fonds ecran visuels' },
+      { type:'section', ref:'reglages', nom:'Paramètres', sous:'Section · Thème, sons, profil', icone:'reglages', fond:SECTIONS.reglages.fond, mots:'parametres reglages theme sons profil pseudo statut' },
+      { type:'profil', ref:'profil', nom:'Mon profil', sous:'Profil · ' + 'Kaboom972', icone:'profil', fond:'linear-gradient(160deg,#0d4d2b,#241a02)', mots:'profil pseudo statut avatar compte' }
+    ]);
+  var resultatsActuels = [], resultatSurbrillance = 0;
+  function renderRecherche(){
+    var q = sansAccents($('champ-recherche').value.trim());
+    resultatsActuels = INDEX_RECHERCHE.filter(function(r){
+      return !q || sansAccents(r.nom).indexOf(q) !== -1 || r.mots.indexOf(q) !== -1;
+    });
+    resultatSurbrillance = 0;
+    if (!resultatsActuels.length){
+      $('resultats').innerHTML = '<div class="aucun-resultat">Aucun résultat pour « ' +
+        echap($('champ-recherche').value.trim()) + ' ».<br/>Essaie « Largny », « Battle », « Venom » ou « bibliothèque ».</div>';
+      return;
+    }
+    $('resultats').innerHTML = resultatsActuels.map(function(r, i){
+      var visuel = r.image
+        ? '<img src="' + r.image + '" alt="" />'
+        : '<span class="mini-icone" style="background:' + r.fond + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[r.icone] + '</svg></span>';
+      return '<button class="resultat' + (i === 0 ? ' surbrillance' : '') + '" role="option" data-resultat="' + i + '">' +
+        visuel + '<span><b>' + echap(r.nom) + '</b><span>' + echap(r.sous) + '</span></span>' +
+        (r.type === 'jeu' ? '<span class="gratuit">Gratuit</span>' : '') + '</button>';
+    }).join('');
+    $('resultats').querySelectorAll('[data-resultat]').forEach(function(b){
+      b.addEventListener('click', function(){ ouvrirResultat(parseInt(b.getAttribute('data-resultat'), 10)); });
+      b.addEventListener('mouseenter', function(){ surbrillance(parseInt(b.getAttribute('data-resultat'), 10)); });
+    });
+  }
+  function surbrillance(i){
+    resultatSurbrillance = i;
+    $('resultats').querySelectorAll('.resultat').forEach(function(el, j){
+      el.classList.toggle('surbrillance', j === i);
+    });
+  }
+  function ouvrirResultat(i){
+    var r = resultatsActuels[i];
+    if (!r) return;
+    fermerRecherche(true);
+    if (r.type === 'jeu') ouvrirFicheJeu(r.ref);
+    else if (r.type === 'profil') ouvrirProfil();
+    else allerVue(SECTIONS[r.ref].vue);
+  }
+  function ouvrirRecherche(){
+    $('voile-recherche').classList.add('ouvert');
+    $('champ-recherche').value = '';
+    renderRecherche();
+    sonValider();
+    setTimeout(function(){ $('champ-recherche').focus(); }, 30);
+  }
+  function fermerRecherche(silencieux){
+    $('voile-recherche').classList.remove('ouvert');
+    if (!silencieux) sonRetour();
+  }
+  $('champ-recherche').addEventListener('input', renderRecherche);
+  $('champ-recherche').addEventListener('keydown', function(e){
+    if (e.key === 'ArrowDown'){ e.preventDefault(); surbrillance(Math.min(resultatSurbrillance + 1, resultatsActuels.length - 1)); sonNav(); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); surbrillance(Math.max(resultatSurbrillance - 1, 0)); sonNav(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); ouvrirResultat(resultatSurbrillance); }
+  });
+  $('btn-fermer-recherche').addEventListener('click', function(){ fermerRecherche(); });
+  $('voile-recherche').addEventListener('click', function(e){ if (e.target === $('voile-recherche')) fermerRecherche(); });
+
+  /* ================= Profil / horloge ================= */
+  function initiales(){
+    if (etat.pseudo === 'Kaboom972') return 'K972';
+    var mots = etat.pseudo.trim().split(/\s+/);
+    return (mots[0][0] + (mots[1] ? mots[1][0] : (mots[0][1] || ''))).toUpperCase();
+  }
+  function majProfil(){
+    $('pseudo-affiche').textContent = etat.pseudo;
+    var st = $('statut-affiche');
+    st.textContent = '● ' + etat.statut;
+    st.setAttribute('data-statut', etat.statut);
+    var av = $('avatar');
+    av.textContent = initiales();
+    av.setAttribute('data-style', etat.avatar);
+    document.querySelectorAll('#seg-statut [data-statut]').forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-statut') === etat.statut ? 'true' : 'false');
+    });
+  }
+  function definirStatut(st){
+    etat.statut = st; majProfil(); sonValider();
+    toast('Statut : ' + st);
+  }
+  function horloge(){
+    var d = new Date(), h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+    if (etat.heure24) $('heure').textContent = String(h).padStart(2, '0') + ':' + m;
+    else {
+      var suffixe = h >= 12 ? ' PM' : ' AM';
+      h = h % 12; if (h === 0) h = 12;
+      $('heure').textContent = h + ':' + m + suffixe;
+    }
+  }
+  $('heure').addEventListener('click', function(){
+    var d = new Date();
+    var jour = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    toast(jour.charAt(0).toUpperCase() + jour.slice(1) + ' · ' + $('heure').textContent);
+    sonNav();
+  });
+
+  /* ================= Paramètres ================= */
+  function construireChoixFonds(){
+    var fondsChoix = [
+      { src:'assets/img-ea5a963c4db4.webp', nom:'Madinina' },
+      { src:'assets/img-e4a33ff7c557.webp', nom:'LargnyCraft' },
+      { src:'assets/img-4654bedcc181.webp', nom:'Battle Island' },
+      { src:'assets/img-e5a2436a8f6d.webp', nom:'Venom Rift' }
+    ];
+    $('choix-fonds').innerHTML = fondsChoix.map(function(f){
+      return '<button class="choix-fond" data-fond="' + f.src + '" aria-pressed="' + (etat.fondChoisi === f.src) +
+        '" aria-label="Fond d\'écran ' + f.nom + '"><img src="' + f.src + '" alt="" /><span>' + f.nom + '</span></button>';
+    }).join('');
+    $('choix-fonds').querySelectorAll('[data-fond]').forEach(function(b){
+      b.addEventListener('click', function(){
+        etat.fondChoisi = b.getAttribute('data-fond');
+        construireChoixFonds(); construireTuiles();
+        changerFond(etat.fondChoisi);
+        sonValider(); toast('Fond d\'écran appliqué');
+      });
+    });
+  }
+  document.querySelectorAll('[data-accent]').forEach(function(b){
+    b.addEventListener('click', function(){
+      etat.accent = b.getAttribute('data-accent');
+      document.body.setAttribute('data-accent', etat.accent);
+      document.querySelectorAll('[data-accent]').forEach(function(x){
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      sonValider();
+      toast('Accent ' + b.textContent.trim().toLowerCase() + ' appliqué');
+    });
+  });
+  function brancherInterrupteur(id, cle, message){
+    $(id).addEventListener('click', function(){
+      etat[cle] = !etat[cle];
+      $(id).setAttribute('aria-checked', etat[cle] ? 'true' : 'false');
+      if (cle === 'animations') document.body.classList.toggle('sans-anim', !etat.animations);
+      if (etat.sons) sonValider();
+      toast(message + (etat[cle] ? ' activés' : ' désactivés'));
+    });
+  }
+  brancherInterrupteur('reg-sons', 'sons', 'Sons d\'interface');
+  brancherInterrupteur('reg-animations', 'animations', 'Animations');
+  $('reg-volume').addEventListener('input', function(){
+    etat.volume = $('reg-volume').value / 100;
+    $('volume-texte').textContent = $('reg-volume').value + ' %';
+  });
+  $('reg-volume').addEventListener('change', function(){ sonValider(); });
+  $('btn-test-son').addEventListener('click', function(){
+    if (!etat.sons){ toast('Active d\'abord les sons d\'interface'); return; }
+    son(660, .1); setTimeout(function(){ son(880, .1); }, 110);
+    setTimeout(function(){ son(1320, .18); }, 220);
+  });
+  $('form-pseudo').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = $('champ-pseudo').value.trim();
+    if (!v){ toast('Écris un pseudo d\'abord'); return; }
+    etat.pseudo = v; majProfil(); sonValider();
+    toast('Pseudo mis à jour : ' + v);
+  });
+  document.querySelectorAll('#seg-statut [data-statut]').forEach(function(b){
+    b.addEventListener('click', function(){ definirStatut(b.getAttribute('data-statut')); });
+  });
+  document.querySelectorAll('#seg-heure [data-heure]').forEach(function(b){
+    b.addEventListener('click', function(){
+      etat.heure24 = b.getAttribute('data-heure') === '24';
+      document.querySelectorAll('#seg-heure [data-heure]').forEach(function(x){
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      horloge(); sonValider();
+      toast('Heure en format ' + (etat.heure24 ? '24 h' : '12 h') + ' : ' + $('heure').textContent);
+    });
+  });
+  $('btn-reset').addEventListener('click', function(){
+    etat.accent = 'dore'; etat.fondChoisi = 'assets/img-ea5a963c4db4.webp';
+    etat.sons = true; etat.volume = 0.6; etat.animations = true; etat.heure24 = true;
+    etat.pseudo = 'Kaboom972'; etat.statut = 'En ligne'; etat.avatar = 'madinina';
+    document.body.setAttribute('data-accent', 'dore');
+    document.body.classList.remove('sans-anim');
+    document.querySelectorAll('[data-accent]').forEach(function(x){
+      x.setAttribute('aria-pressed', x.getAttribute('data-accent') === 'dore' ? 'true' : 'false');
+    });
+    document.querySelectorAll('#seg-heure [data-heure]').forEach(function(x){
+      x.setAttribute('aria-pressed', x.getAttribute('data-heure') === '24' ? 'true' : 'false');
+    });
+    $('reg-sons').setAttribute('aria-checked', 'true');
+    $('reg-animations').setAttribute('aria-checked', 'true');
+    $('reg-volume').value = 60; $('volume-texte').textContent = '60 %';
+    $('champ-pseudo').value = 'Kaboom972';
+    construireChoixFonds(); construireTuiles(); majProfil(); horloge();
+    changerFond(etat.fondChoisi);
+    sonValider(); toast('Réglages réinitialisés');
+  });
+
+  /* ================= Branchements généraux ================= */
+  document.querySelectorAll('.onglets [data-vue]').forEach(function(o){
+    o.addEventListener('click', function(){ allerVue(o.getAttribute('data-vue')); });
+  });
+  document.querySelectorAll('[data-retour]').forEach(function(b){
+    b.addEventListener('click', function(){ allerVue('accueil'); sonRetour(); });
+  });
+  document.querySelectorAll('[data-aller]').forEach(function(b){
+    b.addEventListener('click', function(){ allerVue(b.getAttribute('data-aller')); });
+  });
+  $('logo').addEventListener('click', function(e){ e.preventDefault(); allerVue('accueil'); choisirTuile(0, true); });
+  $('btn-recherche').addEventListener('click', ouvrirRecherche);
+  $('btn-params').addEventListener('click', function(){ allerVue('reglages'); });
+  $('btn-profil').addEventListener('click', ouvrirProfil);
+  $('btn-principal').addEventListener('click', lancerTuile);
+  $('btn-infos').addEventListener('click', function(){
+    var t = tuileActuelle();
+    if (t.type === 'jeu') ouvrirFicheJeu(t.ref); else ouvrirInfosSection(t.ref);
+  });
+  $('btn-favori-hero').addEventListener('click', function(){
+    var t = tuileActuelle(); if (t.type === 'jeu') basculerFavori(t.ref);
+  });
+  $('btn-biblio-hero').addEventListener('click', function(){
+    var t = tuileActuelle(); if (t.type === 'jeu') basculerBiblio(t.ref);
+  });
+  $('pied-gauche').addEventListener('click', function(){ if (etat.vue === 'accueil') choisirTuile(etat.tuile - 1, true); });
+  $('pied-droite').addEventListener('click', function(){ if (etat.vue === 'accueil') choisirTuile(etat.tuile + 1, true); });
+  $('pied-valider').addEventListener('click', function(){
+    if (etat.vue === 'accueil') lancerTuile(); else allerVue('accueil');
+  });
+  $('pied-retour').addEventListener('click', retour);
+  $('pied-recherche').addEventListener('click', ouvrirRecherche);
+
+  function brancherFiltres(attribut, cle, rendre){
+    document.querySelectorAll('[' + attribut + ']').forEach(function(b){
+      b.addEventListener('click', function(){
+        etat[cle] = b.getAttribute(attribut);
+        document.querySelectorAll('[' + attribut + ']').forEach(function(x){
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+        sonNav(); rendre();
+      });
+    });
+  }
+  brancherFiltres('data-filtre-boutique', 'filtreBoutique', renderBoutique);
+  brancherFiltres('data-filtre-biblio', 'filtreBiblio', renderBiblio);
+  brancherFiltres('data-filtre-media', 'filtreMedia', renderMedia);
+  $('tri-boutique').addEventListener('change', function(){ sonNav(); renderBoutique(); });
+  $('tri-biblio').addEventListener('change', function(){ sonNav(); renderBiblio(); });
+  $('btn-vide-boutique').addEventListener('click', function(){
+    document.querySelector('[data-filtre-boutique="tous"]').click();
+  });
+
+  /* ================= Clavier ================= */
+  document.addEventListener('keydown', function(e){
+    var saisie = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); ouvrirRecherche(); return; }
+    if ($('voile-media').classList.contains('ouvert')){
+      if (e.key === 'Escape') fermerMedia();
+      else if (e.key === 'ArrowRight') ouvrirMedia(etat.mediaIndex + 1);
+      else if (e.key === 'ArrowLeft') ouvrirMedia(etat.mediaIndex - 1);
+      return;
+    }
+    if ($('voile-recherche').classList.contains('ouvert')){
+      if (e.key === 'Escape') fermerRecherche();
+      return;
+    }
+    if ($('voile').classList.contains('ouvert')){
+      if (e.key === 'Escape') fermerPanneau();
+      return;
+    }
+    if (saisie) return;
+    if (e.key === '/' ){ e.preventDefault(); ouvrirRecherche(); }
+    else if (e.key === 'Escape') retour();
+    else if (etat.vue === 'accueil' && e.key === 'ArrowRight'){
+      choisirTuile(etat.tuile + 1, true);
+      if (navTuiles.children[etat.tuile]) navTuiles.children[etat.tuile].focus();
+    }
+    else if (etat.vue === 'accueil' && e.key === 'ArrowLeft'){
+      choisirTuile(etat.tuile - 1, true);
+      if (navTuiles.children[etat.tuile]) navTuiles.children[etat.tuile].focus();
+    }
+    else if (e.key.toLowerCase() === 'f' && etat.vue === 'accueil' && tuileActuelle().type === 'jeu'){
+      basculerFavori(tuileActuelle().ref);
+    }
+  });
+
+  /* ================= Manette ================= */
+  var manettePrecedent = {}, dernierAxe = 0;
+  window.addEventListener('gamepadconnected', function(){
+    $('manette').classList.add('visible');
+    toast('Manette connectée — croix pour naviguer, ✕ valider, ○ retour');
+    sonValider();
+  });
+  window.addEventListener('gamepaddisconnected', function(){
+    $('manette').classList.remove('visible');
+    toast('Manette déconnectée');
+  });
+  function focusablesVue(){
+    var vue = $('vue-' + etat.vue);
+    return Array.prototype.slice.call(
+      vue.querySelectorAll('button, a[href], input, select')).filter(function(el){
+        return el.offsetParent !== null && !el.hidden;
+      });
+  }
+  function deplacerFocus(sens){
+    var liste = focusablesVue();
+    if (!liste.length) return;
+    var idx = liste.indexOf(document.activeElement);
+    idx = idx === -1 ? 0 : (idx + sens + liste.length) % liste.length;
+    liste[idx].focus();
+    liste[idx].scrollIntoView({ block:'nearest', behavior:'smooth' });
+    sonNav();
+  }
+  function actionManette(bouton){
+    var panneauOuvert = $('voile').classList.contains('ouvert') ||
+      $('voile-recherche').classList.contains('ouvert') ||
+      $('voile-media').classList.contains('ouvert');
+    if (bouton === 1){ retour(); return; }
+    if ($('voile-media').classList.contains('ouvert')){
+      if (bouton === 15) ouvrirMedia(etat.mediaIndex + 1);
+      else if (bouton === 14) ouvrirMedia(etat.mediaIndex - 1);
+      return;
+    }
+    if (panneauOuvert){
+      if (bouton === 0 && document.activeElement && document.activeElement.click) document.activeElement.click();
+      return;
+    }
+    if (etat.vue === 'accueil'){
+      if (bouton === 15){ choisirTuile(etat.tuile + 1, true); navTuiles.children[etat.tuile].focus(); }
+      else if (bouton === 14){ choisirTuile(etat.tuile - 1, true); navTuiles.children[etat.tuile].focus(); }
+      else if (bouton === 0) lancerTuile();
+      else if (bouton === 3 && tuileActuelle().type === 'jeu') basculerFavori(tuileActuelle().ref);
+      else if (bouton === 9) ouvrirRecherche();
+    } else {
+      if (bouton === 15 || bouton === 13) deplacerFocus(1);
+      else if (bouton === 14 || bouton === 12) deplacerFocus(-1);
+      else if (bouton === 0 && document.activeElement && document.activeElement.click) document.activeElement.click();
+      else if (bouton === 9) ouvrirRecherche();
+    }
+  }
+  function boucleManette(){
+    var manettes = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (var i = 0; i < manettes.length; i++){
+      var gp = manettes[i];
+      if (!gp) continue;
+      [0,1,3,9,12,13,14,15].forEach(function(b){
+        var presse = gp.buttons[b] && gp.buttons[b].pressed;
+        if (presse && !manettePrecedent[b]) actionManette(b);
+        manettePrecedent[b] = presse;
+      });
+      var axe = gp.axes[0] || 0, maintenant = Date.now();
+      if (Math.abs(axe) > 0.65 && maintenant - dernierAxe > 280){
+        dernierAxe = maintenant;
+        actionManette(axe > 0 ? 15 : 14);
+      }
+    }
+    requestAnimationFrame(boucleManette);
+  }
+  if (navigator.getGamepads) requestAnimationFrame(boucleManette);
+
+  /* ================= Démarrage ================= */
+  construireTuiles();
+  construireChoixFonds();
+  majProfil();
+  majHero(false);
+  horloge();
+  setInterval(horloge, 15000);
+</script>
+</body>
+</html>
